@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>جهاز العروسة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, warm, practical — a shared family notebook, not a bank statement.
+   IDEA: the "جهاز" list kept in a ribboned notebook; each purchase a line with its receipt clipped on.
+   PICTURE: the live tally itself — big total against budget, a ribbon bar per category.
+   COLOUR and TYPE: plum dominant, blush support, gold accent; Readex Pro titles, Plex Sans Arabic body.
+   LAYOUT: one column on phone, summary then list; two columns from 900px; floating add button. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff7f9,#1a0a13);--card:light-dark(#ffffff,#26101d);--ink:light-dark(#2a0f1f,#f8e9ef);
+--mut:light-dark(#7d5a6c,#c9a6b7);--plum:light-dark(#7a1f4f,#e58ab7);--blush:light-dark(#fbe1ea,#3a1529);
+--gold:light-dark(#b9800f,#f0c05a);--line:light-dark(#f0d4de,#3d1a2e);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,h3{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;margin:0;line-height:1.15}
+.top{background:var(--plum);color:#fff;padding:22px max(5vw,16px) 64px}
+:root .top{color:light-dark(#fff,#1a0a13)}
+.top h1{font-size:clamp(28px,6vw,42px)}
+.top p{margin:4px 0 0;opacity:.85;font-size:15px}
+.wrap{max-width:1240px;margin:-46px auto 0;padding:0 max(4vw,12px);display:grid;gap:16px}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}.sum{position:sticky;top:12px}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 8px 24px -16px rgba(122,31,79,.35)}
+.big{font:700 clamp(32px,8vw,46px)/1.05 "Readex Pro",sans-serif;color:var(--plum);white-space:nowrap}
+.big small{font-size:16px;font-weight:500;color:var(--mut)}
+.meter{height:12px;border-radius:99px;background:var(--blush);overflow:hidden;margin:12px 0 6px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--plum));border-radius:99px;transition:width .5s}
+.meter.over i{background:var(--bad)}
+.kv{display:flex;justify-content:space-between;gap:8px;color:var(--mut);font-size:14px;flex-wrap:wrap}
+.kv b{color:var(--ink);white-space:nowrap}
+.cats{display:grid;gap:12px;margin-top:18px}
+.cat{all:unset;cursor:pointer;display:grid;gap:4px;padding:8px;border-radius:12px}
+.cat:hover,.cat.on{background:var(--blush)}.cat:focus-visible{outline:2px solid var(--plum)}
+.cat .r{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.cat .r b{white-space:nowrap;font-weight:600}
+.bar{height:8px;border-radius:99px;background:var(--blush)}.cat.on .bar{background:var(--card)}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--plum)}
+.cat small{color:var(--mut);font-size:13px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--plum);outline-offset:1px}
+.tools input{flex:1 1 180px;width:auto}.tools select{flex:0 1 150px;width:auto}
+button{font:500 15px "IBM Plex Sans Arabic",sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--plum);border-color:var(--plum);color:light-dark(#fff,#1a0a13)}
+button.del{color:var(--bad)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.seg button{min-height:36px;padding:0 12px;border-radius:99px;font-size:14px}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:grid;gap:10px}
+.it{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer}
+.it:hover{border-color:var(--plum)}
+.th{width:56px;height:56px;border-radius:10px;background:var(--blush) center/cover;display:grid;place-items:center;color:var(--mut);font-size:12px}
+.it h3{font-size:16px;font-weight:500;overflow-wrap:anywhere}
+.it .m{color:var(--mut);font-size:13px}
+.it .p{text-align:left;white-space:nowrap;font-weight:600}
+.it .p small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--blush);color:var(--plum);margin-inline-start:4px}
+.tag.plan{background:transparent;border:1px dashed var(--gold);color:var(--gold)}
+.empty{text-align:center;color:var(--mut);padding:36px 12px}
+.fab{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));inset-inline-start:50%;transform:translateX(50%);min-height:54px;padding:0 28px;border-radius:99px;font-size:17px;box-shadow:0 10px 26px -8px rgba(122,31,79,.6);z-index:5}
+.sheet{position:fixed;inset:0;background:rgba(20,5,12,.5);display:none;align-items:end;justify-content:center;z-index:10}
+.sheet.open{display:flex}
+.pan{background:var(--card);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 18px 24px}
+@media(min-width:600px){.sheet{align-items:center}.pan{border-radius:20px}}
+.pan h2{font-size:22px;margin-bottom:14px}
+.f{display:grid;gap:12px}.f label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.calc{background:var(--blush);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;font-weight:600}
+.ph{display:flex;gap:8px;flex-wrap:wrap}
+.ph .t{position:relative;width:76px;height:76px;border-radius:10px;background:var(--blush) center/cover;cursor:zoom-in}
+.ph .t button{position:absolute;top:-6px;inset-inline-end:-6px;min-height:26px;width:26px;padding:0;border-radius:99px;font-size:14px;line-height:1}
+.addph{width:76px;height:76px;border:1.5px dashed var(--plum);border-radius:10px;display:grid;place-items:center;color:var(--plum);font-size:13px;text-align:center;cursor:pointer}
+.addph input{display:none}
+.acts{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
+.acts div{display:flex;gap:8px}
+.note{font-size:13px;color:var(--mut)}
+.err{color:var(--bad);font-size:14px}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;place-items:center;z-index:20;padding:16px}
+.lb.open{display:grid}.lb img{max-width:100%;max-height:86vh;border-radius:8px}
+.lb button{position:absolute;top:14px;inset-inline-start:14px}
+.toast{position:fixed;top:14px;inset-inline-start:50%;transform:translateX(50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .3s;z-index:30;pointer-events:none}
+.toast.show{opacity:1}
+.pr{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;font:700 13px "Readex Pro",sans-serif;margin-inline-end:6px;vertical-align:2px;flex:none}
+.pr.a{background:var(--plum);color:var(--card)}.pr.b{background:var(--gold);color:var(--card)}.pr.c{background:var(--blush);color:var(--plum)}
+.it .p .chk{display:block;margin-top:6px;min-height:32px;padding:0 10px;font-size:13px;border-color:var(--plum);color:var(--plum);margin-inline-start:auto}
+.prs{display:grid;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.prs .kv span{display:flex;align-items:center}
+.fab,#budBtn,.it .p .chk,#sheet,#budSheet,#conf{display:none!important}.it{cursor:default}.it:hover{border-color:var(--line)}
+.ck{width:48px;height:48px;min-height:48px;padding:0;border-radius:14px;border:2px solid var(--plum);background:transparent;color:transparent;font-size:22px;font-weight:700;display:grid;place-items:center;cursor:pointer}.ck.on{background:var(--plum);color:var(--card)}.ck.lock{opacity:.55;cursor:default}.it.done h3{text-decoration:line-through;text-decoration-color:var(--mut)}.it.done{opacity:.7}.it{grid-template-columns:48px minmax(0,1fr) auto}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>جهاز العروسة</h1>
+  <p id="sub">علّم ✓ على اللي اتشترى — العلامات بتتحفظ على جهازك بس</p>
+</header>
+
+<main class="wrap">
+  <section class="box sum" aria-label="الملخص">
+    <div class="kv"><span>اتصرف لحد دلوقتي</span><button id="budBtn" style="min-height:32px;padding:0 10px;font-size:13px">الميزانية</button></div>
+    <div class="big" id="total">0 <small>ج.م</small></div>
+    <div class="meter" id="meter"><i style="width:0"></i></div>
+    <div class="kv"><span id="budTxt" style="color:var(--ink);font-weight:600;font-size:16px">مفيش ميزانية متحددة</span><span id="cnt"></span></div>
+    <div class="kv" style="margin-top:6px"><span>لسه مخطط نشتريه</span><b id="planned">0 ج.م</b></div>
+    <div class="prs" id="prs"></div>
+    <div class="cats" id="cats"></div>
+  </section>
+
+  <section aria-label="المشتريات">
+    <div class="seg" id="seg">
+      <button data-s="all" class="on">الكل</button>
+      <button data-s="bought">اتشترى</button>
+      <button data-s="planned">مخطط</button>
+    </div>
+    <div class="seg" id="prSeg" aria-label="الأولوية">
+      <button data-p="" class="on">كل الأولويات</button>
+      <button data-p="أ">أ · مهم جداً</button>
+      <button data-p="ب">ب · متوسط</button>
+      <button data-p="ج">ج · ممكن يستنى</button>
+    </div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="دوّر على حاجة أو محل…" aria-label="بحث">
+      <select id="sort" aria-label="ترتيب">
+        <option value="pri">الأولوية</option>
+        <option value="date">الأحدث</option>
+        <option value="price">الأغلى</option>
+        <option value="name">الاسم</option>
+      </select>
+      <button id="copy">نسخ كجدول</button>
+    </div>
+    <div class="list" id="list"><div class="empty" id="loading">بيحمّل البيانات…</div></div>
+  </section>
+</main>
+
+<button class="pri fab" id="add">+ إضافة حاجة</button>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="fT">
+  <form class="pan f" id="form">
+    <h2 id="fT">حاجة جديدة</h2>
+    <label>اسم الحاجة<input id="fName" required placeholder="مثلاً: طقم حلل جرانيت"></label>
+    <div class="two">
+      <label>الكاتيجوري<select id="fCat"></select></label>
+      <label>الحالة<select id="fStat"><option value="bought">اتشترى</option><option value="planned">مخطط نشتريه</option></select></label>
+    </div>
+    <div class="two">
+      <label>الأولوية<select id="fPri"><option value="أ">أ · مهم جداً</option><option value="ب">ب · متوسط</option><option value="ج">ج · ممكن يستنى</option><option value="">من غير</option></select></label>
+      <label>القسم<input id="fSec" list="secList" placeholder="مثلاً: اللانجري"></label>
+    </div>
+    <datalist id="secList"></datalist>
+    <div class="two">
+      <label>الكمية<input id="fQty" type="number" inputmode="numeric" min="1" step="1" value="1" required></label>
+      <label>سعر الوحدة (ج.م)<input id="fPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>
+    </div>
+    <div class="calc"><span>الإجمالي</span><span id="fTot">0 ج.م</span></div>
+    <div class="two">
+      <label>المحل<input id="fStore" placeholder="اختياري"></label>
+      <label>التاريخ<input id="fDate" type="date"></label>
+    </div>
+    <label>ملاحظات<textarea id="fNote" rows="2" placeholder="لون، مقاس، ضمان…"></textarea></label>
+    <div>
+      <div class="note" style="margin-bottom:6px">صور الفاتورة أو الحاجة</div>
+      <div class="ph" id="fPh"></div>
+      <div class="note" id="phNote"></div>
+    </div>
+    <div class="err" id="fErr"></div>
+    <div class="acts">
+      <button type="button" class="del" id="fDel">مسح</button>
+      <div><button type="button" id="fCancel">إلغاء</button><button type="submit" class="pri" id="fSave">حفظ</button></div>
+    </div>
+  </form>
+</div>
+
+<div class="sheet" id="budSheet" role="dialog" aria-modal="true" aria-labelledby="bT">
+  <form class="pan f" id="budForm">
+    <h2 id="bT">الميزانية والكاتيجوريز</h2>
+    <label>الميزانية الكلية (ج.م)<input id="bVal" type="number" inputmode="decimal" min="0" step="any" placeholder="سيبها فاضية لو مفيش"></label>
+    <label>الكاتيجوريز (كل واحدة في سطر)<textarea id="bCats" rows="7"></textarea></label>
+    <div class="note">لو شلت كاتيجوري عليها حاجات، الحاجات دي هتفضل موجودة وتظهر تحتها برضه.</div>
+    <div class="err" id="bErr"></div>
+    <div class="acts"><span></span><div><button type="button" id="bCancel">إلغاء</button><button type="submit" class="pri">حفظ</button></div></div>
+  </form>
+</div>
+
+<div class="sheet" id="conf" role="dialog" aria-modal="true">
+  <div class="pan f"><h2>نمسح الحاجة دي؟</h2><p id="confTxt" style="margin:0"></p>
+  <div class="acts"><span></span><div><button id="cNo">لأ</button><button class="pri" id="cYes" style="background:var(--bad);border-color:var(--bad)">أيوه امسح</button></div></div></div>
+</div>
+
+<div class="lb" id="lb"><button id="lbX">إغلاق</button><img id="lbImg" alt="صورة الفاتورة"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA=[{"name":"تلفزيون 43 بوصة","category":"الأجهزة الكهربائية","section":"البيت","priority":"أ","status":"planned","qty":1,"unitPrice":13399,"notes":"توشيبا سمارت FHD - 43V35RP","createdAt":1797000000001,"id":"s001"},{"name":"ميكروويف 25 لتر","category":"الأجهزة الكهربائية","section":"المطبخ","priority":"أ","status":"planned","qty":1,"unitPrice":5498,"notes":"فريش ديجيتال 25 لتر","createdAt":1797000000002,"id":"s002"},{"name":"مكنسة كنس ومسح","category":"الأجهزة الكهربائية","section":"البيت","priority":"أ","status":"planned","qty":1,"unitPrice":13479,"notes":"شاومي Truclean W20 لاسلكي 3 في 1","createdAt":1797000000003,"id":"s003"},{"name":"مراوح","category":"الأجهزة الكهربائية","section":"البيت","priority":"أ","status":"planned","qty":2,"unitPrice":2500,"notes":"تورنيدو ستاند 18 بوصة - TSF-18XW","createdAt":1797000000004,"id":"s004"},{"name":"دفاية","category":"الأجهزة الكهربائية","section":"البيت","priority":"أ","status":"planned","qty":1,"unitPrice":2299,"notes":"تورنيدو كهرباء 2000 وات - THH-2000W","createdAt":1797000000005,"id":"s005"},{"name":"كيتشن ماشين","category":"الأجهزة الكهربائية","section":"المطبخ","priority":"أ","status":"planned","qty":1,"unitPrice":2675,"notes":"كينوود مالتي برو كلاسيك FP735 - 1000 وات","createdAt":1797000000006,"id":"s006"},{"name":"مكواة","category":"الأجهزة الكهربائية","section":"البيت","priority":"أ","status":"planned","qty":1,"unitPrice":1849,"notes":"فيليبس بخار 2200 وات - DST3020/20","createdAt":1797000000007,"id":"s007"},{"name":"هاند بلندر","category":"الأجهزة الكهربائية","section":"المطبخ","priority":"ب","status":"planned","qty":1,"unitPrice":1445,"notes":"بلاك اند وايت بالملحقات 1000 وات - HB-103S","createdAt":1797000000008,"id":"s008"},{"name":"شواية","category":"الأجهزة الكهربائية","section":"المطبخ","priority":"ب","status":"planned","qty":1,"unitPrice":5232,"notes":"تورنيدو 1800 وات - TCOOK-1800","createdAt":1797000000009,"id":"s009"},{"name":"عجان","category":"الأجهزة الكهربائية","section":"المطبخ","priority":"ب","status":"planned","qty":1,"unitPrice":3509,"notes":"بلاك اند ديكر M700 - 3.5 لتر","createdAt":1797000000010,"id":"s010"},{"name":"ديسبنسر مياه","category":"الأجهزة الكهربائية","section":"المطبخ","priority":"ب","status":"planned","qty":1,"unitPrice":5999,"notes":"تورنيدو ساخن وبارد - WDM-H45ASE-W","createdAt":1797000000011,"id":"s011"},{"name":"إير فراير 4 لتر","category":"الأجهزة الكهربائية","section":"المطبخ","priority":"ب","status":"planned","qty":1,"unitPrice":4303,"notes":"تورنيدو - THF-1554M-XL-CS","createdAt":1797000000012,"id":"s012"},{"name":"حلة رز","category":"الأجهزة الكهربائية","section":"المطبخ","priority":"ج","status":"planned","qty":1,"unitPrice":4499,"notes":"كينوود 2.8 لتر","createdAt":1797000000013,"id":"s013"},{"name":"كاتل","category":"الأجهزة الكهربائية","section":"المطبخ","priority":"ج","status":"planned","qty":1,"unitPrice":1299,"notes":"تورنيدو 1.7 لتر استانلس - TKS-2217E","createdAt":1797000000014,"id":"s014"},{"name":"توستر","category":"الأجهزة الكهربائية","section":"المطبخ","priority":"ج","status":"planned","qty":1,"unitPrice":2879,"notes":"تورنيدو شريحتين - TT-852-B","createdAt":1797000000015,"id":"s015"},{"name":"ساندويتش ميكر","category":"الأجهزة الكهربائية","section":"المطبخ","priority":"ج","status":"planned","qty":1,"unitPrice":1695,"notes":"فريش 3 في 1 - FSM-750Z-MB","createdAt":1797000000016,"id":"s016"},{"name":"طقم حلل تيتانيوم","category":"أدوات المطبخ","priority":"أ","status":"planned","qty":1,"createdAt":1797000000017,"id":"s017"},{"name":"طاسات (20 و24 و28)","category":"أدوات المطبخ","priority":"أ","status":"planned","qty":3,"createdAt":1797000000018,"id":"s018"},{"name":"حلة مكرونة بمصفاة","category":"أدوات المطبخ","priority":"أ","status":"planned","qty":1,"createdAt":1797000000019,"id":"s019"},{"name":"براد شاي","category":"أدوات المطبخ","priority":"أ","status":"planned","qty":1,"createdAt":1797000000020,"id":"s020"},{"name":"طقم كنك على حامل","category":"أدوات المطبخ","priority":"أ","status":"planned","qty":1,"createdAt":1797000000021,"id":"s021"},{"name":"طقم صواني فرن مدور ومستطيل","category":"أدوات المطبخ","priority":"أ","status":"planned","qty":1,"createdAt":1797000000022,"id":"s022"},{"name":"طواجن بايركس","category":"أدوات المطبخ","priority":"أ","status":"planned","qty":2,"createdAt":1797000000023,"id":"s023"},{"name":"طقم عشا بورسلين أو بايركس حراري (6 أفراد)","category":"أدوات المطبخ","priority":"أ","status":"planned","qty":1,"createdAt":1797000000024,"id":"s024"},{"name":"طقم بولات شوربة (6)","category":"أدوات المطبخ","priority":"أ","status":"planned","qty":1,"createdAt":1797000000025,"id":"s025"},{"name":"كوبايات مية","category":"أدوات المطبخ","priority":"أ","status":"planned","qty":12,"createdAt":1797000000026,"id":"s026"},{"name":"مجات","category":"أدوات المطبخ","priority":"أ","status":"planned","qty":6,"createdAt":1797000000027,"id":"s027"},{"name":"كاسات شاي","category":"أدوات المطبخ","priority":"أ","status":"planned","qty":6,"createdAt":1797000000028,"id":"s028"},{"name":"طقم معالق وشوك وسكاكين استانلس (6 أفراد)","category":"أدوات المطبخ","priority":"أ","status":"planned","qty":1,"createdAt":1797000000029,"id":"s029"},{"name":"معالق شاي","category":"أدوات المطبخ","priority":"أ","status":"planned","qty":12,"createdAt":1797000000030,"id":"s030"},{"name":"سكرية","category":"أدوات المطبخ","priority":"أ","status":"planned","qty":1,"createdAt":1797000000031,"id":"s031"},{"name":"علب حفظ إزاز بغطا","category":"أدوات المطبخ","priority":"أ","status":"planned","qty":1,"notes":"طقم · 3 لـ 5 علب","createdAt":1797000000032,"id":"s032"},{"name":"طقم صيني (12 فرد)","category":"النيش","priority":"أ","status":"planned","qty":1,"createdAt":1797000000033,"id":"s033"},{"name":"طقم شاي وجاتوه (12 فرد)","category":"النيش","priority":"أ","status":"planned","qty":1,"notes":"أو طقمين × 6","createdAt":1797000000034,"id":"s034"},{"name":"طقم شربات (دورق و6 كاسات)","category":"النيش","priority":"أ","status":"planned","qty":2,"createdAt":1797000000035,"id":"s035"},{"name":"طقم كاسات عصير (6)","category":"النيش","priority":"أ","status":"planned","qty":3,"createdAt":1797000000036,"id":"s036"},{"name":"صواني تقديم","category":"النيش","priority":"أ","status":"planned","qty":2,"createdAt":1797000000037,"id":"s037"},{"name":"طقم معالق توزيع وتقديم","category":"النيش","priority":"أ","status":"planned","qty":1,"createdAt":1797000000038,"id":"s038"},{"name":"طقم سكاكين","category":"الأدوات الرفيعة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000039,"id":"s039"},{"name":"لوح تقطيع","category":"الأدوات الرفيعة","priority":"أ","status":"planned","qty":2,"notes":"واحد للحمة وواحد للخضار","createdAt":1797000000040,"id":"s040"},{"name":"طقم أدوات طبخ (معالق ومغرفة وكفكير وماشة)","category":"الأدوات الرفيعة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000041,"id":"s041"},{"name":"مصفاة مكرونة","category":"الأدوات الرفيعة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000042,"id":"s042"},{"name":"مصفاة رز","category":"الأدوات الرفيعة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000043,"id":"s043"},{"name":"مصفاة شاي","category":"الأدوات الرفيعة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000044,"id":"s044"},{"name":"مبشرة","category":"الأدوات الرفيعة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000045,"id":"s045"},{"name":"مقشرة","category":"الأدوات الرفيعة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000046,"id":"s046"},{"name":"فتاحة علب","category":"الأدوات الرفيعة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000047,"id":"s047"},{"name":"مقص مطبخ","category":"الأدوات الرفيعة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000048,"id":"s048"},{"name":"بولات تحضير","category":"الأدوات الرفيعة","priority":"أ","status":"planned","qty":3,"createdAt":1797000000049,"id":"s049"},{"name":"برطمانات توابل","category":"الأدوات الرفيعة","priority":"أ","status":"planned","qty":1,"notes":"طقم · 6 لـ 12 برطمان","createdAt":1797000000050,"id":"s050"},{"name":"كفوف فرن","category":"الأدوات الرفيعة","priority":"أ","status":"planned","qty":2,"createdAt":1797000000051,"id":"s051"},{"name":"فوط مطبخ","category":"الأدوات الرفيعة","priority":"أ","status":"planned","qty":6,"createdAt":1797000000052,"id":"s052"},{"name":"قواعد للحلل السخنة","category":"الأدوات الرفيعة","priority":"أ","status":"planned","qty":2,"createdAt":1797000000053,"id":"s053"},{"name":"ولاعة بوتاجاز","category":"الأدوات الرفيعة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000054,"id":"s054"},{"name":"لبّانة","category":"الأدوات الرفيعة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000055,"id":"s055"},{"name":"مريلة","category":"الأدوات الرفيعة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000056,"id":"s056"},{"name":"علب حفظ بلاستيك","category":"البلاستيك والنضافة","priority":"أ","status":"planned","qty":1,"notes":"طقم · 6 لـ 10 علب","createdAt":1797000000057,"id":"s057"},{"name":"طشت","category":"البلاستيك والنضافة","priority":"أ","status":"planned","qty":2,"createdAt":1797000000058,"id":"s058"},{"name":"سبت غسيل","category":"البلاستيك والنضافة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000059,"id":"s059"},{"name":"بستلة","category":"البلاستيك والنضافة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000060,"id":"s060"},{"name":"مصفاة خضار","category":"البلاستيك والنضافة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000061,"id":"s061"},{"name":"سلة زبالة (مطبخ وحمام)","category":"البلاستيك والنضافة","priority":"أ","status":"planned","qty":2,"createdAt":1797000000062,"id":"s062"},{"name":"جاروف","category":"البلاستيك والنضافة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000063,"id":"s063"},{"name":"جردل","category":"البلاستيك والنضافة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000064,"id":"s064"},{"name":"مساحة","category":"البلاستيك والنضافة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000065,"id":"s065"},{"name":"ممسحة","category":"البلاستيك والنضافة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000066,"id":"s066"},{"name":"مقشة خشنة","category":"البلاستيك والنضافة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000067,"id":"s067"},{"name":"مقشة ناعمة","category":"البلاستيك والنضافة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000068,"id":"s068"},{"name":"زعافة","category":"البلاستيك والنضافة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000069,"id":"s069"},{"name":"فرشة تواليت","category":"البلاستيك والنضافة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000070,"id":"s070"},{"name":"فرشة بلاط","category":"البلاستيك والنضافة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000071,"id":"s071"},{"name":"طقم حمام","category":"البلاستيك والنضافة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000072,"id":"s072"},{"name":"كرسي حمام","category":"البلاستيك والنضافة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000073,"id":"s073"},{"name":"منشر حمام","category":"البلاستيك والنضافة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000074,"id":"s074"},{"name":"سلك مواعين وسفنج","category":"البلاستيك والنضافة","priority":"أ","status":"planned","qty":4,"createdAt":1797000000075,"id":"s075"},{"name":"جوانتي","category":"البلاستيك والنضافة","priority":"أ","status":"planned","qty":2,"createdAt":1797000000076,"id":"s076"},{"name":"سبت مشابك","category":"البلاستيك والنضافة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000077,"id":"s077"},{"name":"حبل غسيل","category":"البلاستيك والنضافة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000078,"id":"s078"},{"name":"شماعات","category":"البلاستيك والنضافة","priority":"أ","status":"planned","qty":24,"createdAt":1797000000079,"id":"s079"},{"name":"حلة ضغط","category":"أدوات المطبخ","priority":"ب","status":"planned","qty":1,"createdAt":1797000000080,"id":"s080"},{"name":"طقم كسرولات","category":"أدوات المطبخ","priority":"ب","status":"planned","qty":1,"createdAt":1797000000081,"id":"s081"},{"name":"طاجن فخار","category":"أدوات المطبخ","priority":"ب","status":"planned","qty":1,"createdAt":1797000000082,"id":"s082"},{"name":"دورق مية","category":"أدوات المطبخ","priority":"ب","status":"planned","qty":2,"createdAt":1797000000083,"id":"s083"},{"name":"دورق عصير","category":"أدوات المطبخ","priority":"ب","status":"planned","qty":1,"createdAt":1797000000084,"id":"s084"},{"name":"كاسات عصير للاستعمال اليومي","category":"أدوات المطبخ","priority":"ب","status":"planned","qty":6,"createdAt":1797000000085,"id":"s085"},{"name":"مجات لاتيه","category":"أدوات المطبخ","priority":"ب","status":"planned","qty":4,"createdAt":1797000000086,"id":"s086"},{"name":"صنية فطار","category":"أدوات المطبخ","priority":"ب","status":"planned","qty":1,"createdAt":1797000000087,"id":"s087"},{"name":"قواعد كوبايات","category":"أدوات المطبخ","priority":"ب","status":"planned","qty":6,"createdAt":1797000000088,"id":"s088"},{"name":"طقم فناجين قهوة (6)","category":"النيش","priority":"ب","status":"planned","qty":2,"createdAt":1797000000089,"id":"s089"},{"name":"طقم خشاف (6)","category":"النيش","priority":"ب","status":"planned","qty":2,"createdAt":1797000000090,"id":"s090"},{"name":"طقم كاسات كريستال (6)","category":"النيش","priority":"ب","status":"planned","qty":1,"createdAt":1797000000091,"id":"s091"},{"name":"طقم أطباق سلطة وتقديم أركوبيركس","category":"النيش","priority":"ب","status":"planned","qty":1,"createdAt":1797000000092,"id":"s092"},{"name":"طقم صواني تقديم استانلس أو خشب","category":"النيش","priority":"ب","status":"planned","qty":1,"createdAt":1797000000093,"id":"s093"},{"name":"شنطة معالق","category":"النيش","priority":"ب","status":"planned","qty":1,"createdAt":1797000000094,"id":"s094"},{"name":"شنطة سكاكين","category":"النيش","priority":"ب","status":"planned","qty":1,"createdAt":1797000000095,"id":"s095"},{"name":"طقم جيلي ومهلبية (6)","category":"النيش","priority":"ب","status":"planned","qty":1,"createdAt":1797000000096,"id":"s096"},{"name":"مخرطة ملوخية","category":"الأدوات الرفيعة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000097,"id":"s097"},{"name":"هون","category":"الأدوات الرفيعة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000098,"id":"s098"},{"name":"عصارة ليمون","category":"الأدوات الرفيعة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000099,"id":"s099"},{"name":"مفرمة ثوم","category":"الأدوات الرفيعة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000100,"id":"s100"},{"name":"مضرب بيض يدوي","category":"الأدوات الرفيعة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000101,"id":"s101"},{"name":"مضرب بيض سيليكون","category":"الأدوات الرفيعة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000102,"id":"s102"},{"name":"منخل","category":"الأدوات الرفيعة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000103,"id":"s103"},{"name":"قالب كيك","category":"الأدوات الرفيعة","priority":"ب","status":"planned","qty":2,"createdAt":1797000000104,"id":"s104"},{"name":"ستاند معالق وسكاكين","category":"الأدوات الرفيعة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000105,"id":"s105"},{"name":"مسن سكاكين","category":"الأدوات الرفيعة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000106,"id":"s106"},{"name":"نشابة","category":"الأدوات الرفيعة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000107,"id":"s107"},{"name":"هراسة بطاطس","category":"الأدوات الرفيعة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000108,"id":"s108"},{"name":"مقوار","category":"الأدوات الرفيعة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000109,"id":"s109"},{"name":"قمع","category":"الأدوات الرفيعة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000110,"id":"s110"},{"name":"أكواب ومعالق معيار","category":"الأدوات الرفيعة","priority":"ب","status":"planned","qty":1,"notes":"طقم","createdAt":1797000000111,"id":"s111"},{"name":"مطرقة لحمة","category":"الأدوات الرفيعة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000112,"id":"s112"},{"name":"غطا بوتاجاز","category":"الأدوات الرفيعة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000113,"id":"s113"},{"name":"استاند مناديل","category":"الأدوات الرفيعة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000114,"id":"s114"},{"name":"سكينة منشار","category":"الأدوات الرفيعة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000115,"id":"s115"},{"name":"منشر","category":"البلاستيك والنضافة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000116,"id":"s116"},{"name":"باسكت كبير للمطبخ","category":"البلاستيك والنضافة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000117,"id":"s117"},{"name":"باسكت صغير للحمام","category":"البلاستيك والنضافة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000118,"id":"s118"},{"name":"سلة عيش","category":"البلاستيك والنضافة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000119,"id":"s119"},{"name":"منظمات تلاجة","category":"البلاستيك والنضافة","priority":"ب","status":"planned","qty":4,"createdAt":1797000000120,"id":"s120"},{"name":"سلم صغير","category":"البلاستيك والنضافة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000121,"id":"s121"},{"name":"مساحة إزاز وبخاخ","category":"البلاستيك والنضافة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000122,"id":"s122"},{"name":"فرشة بوتاجاز","category":"البلاستيك والنضافة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000123,"id":"s123"},{"name":"فرشة حوض","category":"البلاستيك والنضافة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000124,"id":"s124"},{"name":"فرشة شباك","category":"البلاستيك والنضافة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000125,"id":"s125"},{"name":"فرشة جزم","category":"البلاستيك والنضافة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000126,"id":"s126"},{"name":"مساحة باليد","category":"البلاستيك والنضافة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000127,"id":"s127"},{"name":"طقم صواني بيتزا","category":"أدوات المطبخ","priority":"ج","status":"planned","qty":1,"createdAt":1797000000128,"id":"s128"},{"name":"زجاجات مية","category":"أدوات المطبخ","priority":"ج","status":"planned","qty":2,"createdAt":1797000000129,"id":"s129"},{"name":"بونبونيرة","category":"النيش","priority":"ج","status":"planned","qty":1,"createdAt":1797000000130,"id":"s130"},{"name":"طبق فاكهة","category":"النيش","priority":"ج","status":"planned","qty":1,"createdAt":1797000000131,"id":"s131"},{"name":"شباله كحك","category":"النيش","priority":"ج","status":"planned","qty":1,"createdAt":1797000000132,"id":"s132"},{"name":"طقم كاسات بأحجام مختلفة","category":"النيش","priority":"ج","status":"planned","qty":1,"createdAt":1797000000133,"id":"s133"},{"name":"مكبس برجر","category":"الأدوات الرفيعة","priority":"ج","status":"planned","qty":1,"createdAt":1797000000134,"id":"s134"},{"name":"ماكينة ورق عنب","category":"الأدوات الرفيعة","priority":"ج","status":"planned","qty":1,"createdAt":1797000000135,"id":"s135"},{"name":"ماكينة بيتي فور","category":"الأدوات الرفيعة","priority":"ج","status":"planned","qty":1,"createdAt":1797000000136,"id":"s136"},{"name":"قطاعة بيتزا","category":"الأدوات الرفيعة","priority":"ج","status":"planned","qty":1,"createdAt":1797000000137,"id":"s137"},{"name":"قطاعة بيض","category":"الأدوات الرفيعة","priority":"ج","status":"planned","qty":1,"createdAt":1797000000138,"id":"s138"},{"name":"قوالب حلويات","category":"الأدوات الرفيعة","priority":"ج","status":"planned","qty":1,"createdAt":1797000000139,"id":"s139"},{"name":"صاج كوكيز","category":"الأدوات الرفيعة","priority":"ج","status":"planned","qty":1,"createdAt":1797000000140,"id":"s140"},{"name":"فرشة سيليكون","category":"الأدوات الرفيعة","priority":"ج","status":"planned","qty":1,"createdAt":1797000000141,"id":"s141"},{"name":"أكياس حلواني","category":"الأدوات الرفيعة","priority":"ج","status":"planned","qty":1,"createdAt":1797000000142,"id":"s142"},{"name":"طاسة جريل","category":"الأدوات الرفيعة","priority":"ج","status":"planned","qty":1,"createdAt":1797000000143,"id":"s143"},{"name":"ملعقة آيس كريم","category":"الأدوات الرفيعة","priority":"ج","status":"planned","qty":1,"createdAt":1797000000144,"id":"s144"},{"name":"مضرب نسكافيه","category":"الأدوات الرفيعة","priority":"ج","status":"planned","qty":1,"createdAt":1797000000145,"id":"s145"},{"name":"لوح تقطيع خشب كبير","category":"الأدوات الرفيعة","priority":"ج","status":"planned","qty":1,"createdAt":1797000000146,"id":"s146"},{"name":"منظمات أدراج","category":"البلاستيك والنضافة","priority":"ج","status":"planned","qty":3,"createdAt":1797000000147,"id":"s147"},{"name":"منظم أطباق","category":"البلاستيك والنضافة","priority":"ج","status":"planned","qty":1,"createdAt":1797000000148,"id":"s148"},{"name":"صفاية معالق","category":"البلاستيك والنضافة","priority":"ج","status":"planned","qty":1,"createdAt":1797000000149,"id":"s149"},{"name":"علبة خيط وإبر","category":"البلاستيك والنضافة","priority":"ج","status":"planned","qty":1,"createdAt":1797000000150,"id":"s150"},{"name":"أطقم ملايات كبير (سادة ومشجر وتركي)","category":"المفروشات","section":"أوضة النوم الرئيسية","priority":"أ","status":"planned","qty":6,"createdAt":1797000000151,"id":"s151"},{"name":"مفرش عروسة أبيض","category":"المفروشات","section":"أوضة النوم الرئيسية","priority":"أ","status":"planned","qty":1,"createdAt":1797000000152,"id":"s152"},{"name":"كوفرتة كبير","category":"المفروشات","section":"أوضة النوم الرئيسية","priority":"أ","status":"planned","qty":2,"notes":"واحدة صيفي وواحدة شتوي","createdAt":1797000000153,"id":"s153"},{"name":"لحاف كبير شتوي","category":"المفروشات","section":"أوضة النوم الرئيسية","priority":"أ","status":"planned","qty":1,"createdAt":1797000000154,"id":"s154"},{"name":"بطانية كبير","category":"المفروشات","section":"أوضة النوم الرئيسية","priority":"أ","status":"planned","qty":2,"createdAt":1797000000155,"id":"s155"},{"name":"مخدات نوم","category":"المفروشات","section":"أوضة النوم الرئيسية","priority":"أ","status":"planned","qty":4,"createdAt":1797000000156,"id":"s156"},{"name":"واقي مرتبة كبير","category":"المفروشات","section":"أوضة النوم الرئيسية","priority":"أ","status":"planned","qty":2,"createdAt":1797000000157,"id":"s157"},{"name":"دفايات","category":"المفروشات","section":"أوضة النوم الرئيسية","priority":"ب","status":"planned","qty":4,"createdAt":1797000000158,"id":"s158"},{"name":"لحاف خفيف للصيف","category":"المفروشات","section":"أوضة النوم الرئيسية","priority":"ب","status":"planned","qty":1,"createdAt":1797000000159,"id":"s159"},{"name":"كوفرتة إضافية","category":"المفروشات","section":"أوضة النوم الرئيسية","priority":"ب","status":"planned","qty":1,"createdAt":1797000000160,"id":"s160"},{"name":"مخدات زينة (كوشن) للسرير","category":"المفروشات","section":"أوضة النوم الرئيسية","priority":"ب","status":"planned","qty":4,"createdAt":1797000000161,"id":"s161"},{"name":"أطقم ملايات ستان","category":"المفروشات","section":"أوضة النوم الرئيسية","priority":"ج","status":"planned","qty":2,"createdAt":1797000000162,"id":"s162"},{"name":"مفارش كومود","category":"المفروشات","section":"أوضة النوم الرئيسية","priority":"ج","status":"planned","qty":2,"createdAt":1797000000163,"id":"s163"},{"name":"أطقم ملايات صغير","category":"المفروشات","section":"الأوضة التانية","priority":"أ","status":"planned","qty":3,"createdAt":1797000000164,"id":"s164"},{"name":"كوفرتة صغير","category":"المفروشات","section":"الأوضة التانية","priority":"أ","status":"planned","qty":1,"createdAt":1797000000165,"id":"s165"},{"name":"بطانية صغير","category":"المفروشات","section":"الأوضة التانية","priority":"أ","status":"planned","qty":1,"createdAt":1797000000166,"id":"s166"},{"name":"مخدات","category":"المفروشات","section":"الأوضة التانية","priority":"أ","status":"planned","qty":2,"createdAt":1797000000167,"id":"s167"},{"name":"لحاف صغير","category":"المفروشات","section":"الأوضة التانية","priority":"ب","status":"planned","qty":1,"createdAt":1797000000168,"id":"s168"},{"name":"واقي مرتبة صغير","category":"المفروشات","section":"الأوضة التانية","priority":"ب","status":"planned","qty":1,"createdAt":1797000000169,"id":"s169"},{"name":"مفرش كومود","category":"المفروشات","section":"الأوضة التانية","priority":"ج","status":"planned","qty":1,"createdAt":1797000000170,"id":"s170"},{"name":"بشاكير كبيرة","category":"المفروشات","section":"الفوط والحمام","priority":"أ","status":"planned","qty":6,"createdAt":1797000000171,"id":"s171"},{"name":"فوط وسط للوش","category":"المفروشات","section":"الفوط والحمام","priority":"أ","status":"planned","qty":12,"createdAt":1797000000172,"id":"s172"},{"name":"فوط إيد صغيرة","category":"المفروشات","section":"الفوط والحمام","priority":"أ","status":"planned","qty":12,"createdAt":1797000000173,"id":"s173"},{"name":"برنس","category":"المفروشات","section":"الفوط والحمام","priority":"أ","status":"planned","qty":2,"notes":"ليها وليه","createdAt":1797000000174,"id":"s174"},{"name":"دواسة حمام","category":"المفروشات","section":"الفوط والحمام","priority":"أ","status":"planned","qty":2,"createdAt":1797000000175,"id":"s175"},{"name":"فوط رجل","category":"المفروشات","section":"الفوط والحمام","priority":"ب","status":"planned","qty":2,"createdAt":1797000000176,"id":"s176"},{"name":"فوط شعر","category":"المفروشات","section":"الفوط والحمام","priority":"ب","status":"planned","qty":2,"createdAt":1797000000177,"id":"s177"},{"name":"طقم دواسات حمام 3 قطع","category":"المفروشات","section":"الفوط والحمام","priority":"ب","status":"planned","qty":1,"createdAt":1797000000178,"id":"s178"},{"name":"ستارة بانيو","category":"المفروشات","section":"الفوط والحمام","priority":"ب","status":"planned","qty":1,"notes":"لو في بانيو","createdAt":1797000000179,"id":"s179"},{"name":"فوط ضيوف مطرزة","category":"المفروشات","section":"الفوط والحمام","priority":"ج","status":"planned","qty":6,"createdAt":1797000000180,"id":"s180"},{"name":"مفرش سفرة","category":"المفروشات","section":"السفرة والنيش والصالة","priority":"أ","status":"planned","qty":2,"notes":"واحد يومي وواحد للعزومات","createdAt":1797000000181,"id":"s181"},{"name":"طقم مفارش نيش","category":"المفروشات","section":"السفرة والنيش والصالة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000182,"id":"s182"},{"name":"طقم مفارش ترابيزات الأنتريه","category":"المفروشات","section":"السفرة والنيش والصالة","priority":"أ","status":"planned","qty":1,"createdAt":1797000000183,"id":"s183"},{"name":"مفرش سفرة لاسيه أو مشغول","category":"المفروشات","section":"السفرة والنيش والصالة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000184,"id":"s184"},{"name":"رنر سفرة","category":"المفروشات","section":"السفرة والنيش والصالة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000185,"id":"s185"},{"name":"مفارش أطباق (Place mats)","category":"المفروشات","section":"السفرة والنيش والصالة","priority":"ب","status":"planned","qty":6,"createdAt":1797000000186,"id":"s186"},{"name":"مفرش تسريحة","category":"المفروشات","section":"السفرة والنيش والصالة","priority":"ب","status":"planned","qty":1,"createdAt":1797000000187,"id":"s187"},{"name":"مخدات للأنتريه (كوشن)","category":"المفروشات","section":"السفرة والنيش والصالة","priority":"ب","status":"planned","qty":4,"createdAt":1797000000188,"id":"s188"},{"name":"مفارش دولاب وأدراج","category":"المفروشات","section":"السفرة والنيش والصالة","priority":"ج","status":"planned","qty":1,"notes":"طقم","createdAt":1797000000189,"id":"s189"},{"name":"كفر علبة مناديل قماش","category":"المفروشات","section":"السفرة والنيش والصالة","priority":"ج","status":"planned","qty":2,"createdAt":1797000000190,"id":"s190"},{"name":"مفرش صينية","category":"المفروشات","section":"السفرة والنيش والصالة","priority":"ج","status":"planned","qty":2,"createdAt":1797000000191,"id":"s191"},{"name":"كفر غسالة","category":"المفروشات","section":"السفرة والنيش والصالة","priority":"ج","status":"planned","qty":1,"createdAt":1797000000192,"id":"s192"},{"name":"قمصان نوم (قصير وطويل، ساتان ودانتيل)","category":"اللبس","section":"اللانجري","priority":"أ","status":"planned","qty":7,"createdAt":1797000000193,"id":"s193"},{"name":"روب بقميصه","category":"اللبس","section":"اللانجري","priority":"أ","status":"planned","qty":3,"createdAt":1797000000194,"id":"s194"},{"name":"بيجامات ساتان","category":"اللبس","section":"اللانجري","priority":"أ","status":"planned","qty":2,"createdAt":1797000000195,"id":"s195"},{"name":"برا","category":"اللبس","section":"اللانجري","priority":"أ","status":"planned","qty":6,"createdAt":1797000000196,"id":"s196"},{"name":"أندر","category":"اللبس","section":"اللانجري","priority":"أ","status":"planned","qty":12,"createdAt":1797000000197,"id":"s197"},{"name":"برا سترابلس","category":"اللبس","section":"اللانجري","priority":"أ","status":"planned","qty":1,"createdAt":1797000000198,"id":"s198"},{"name":"قميص داخلي (شلحة)","category":"اللبس","section":"اللانجري","priority":"أ","status":"planned","qty":3,"createdAt":1797000000199,"id":"s199"},{"name":"شرابات","category":"اللبس","section":"اللانجري","priority":"أ","status":"planned","qty":6,"createdAt":1797000000200,"id":"s200"},{"name":"كولون","category":"اللبس","section":"اللانجري","priority":"أ","status":"planned","qty":3,"createdAt":1797000000201,"id":"s201"},{"name":"برا رياضي","category":"اللبس","section":"اللانجري","priority":"ب","status":"planned","qty":2,"createdAt":1797000000202,"id":"s202"},{"name":"مشد أو بادي شيب","category":"اللبس","section":"اللانجري","priority":"ب","status":"planned","qty":1,"createdAt":1797000000203,"id":"s203"},{"name":"قمصان نوم زيادة","category":"اللبس","section":"اللانجري","priority":"ب","status":"planned","qty":3,"createdAt":1797000000204,"id":"s204"},{"name":"أطقم لانجري فاخرة","category":"اللبس","section":"اللانجري","priority":"ج","status":"planned","qty":2,"createdAt":1797000000205,"id":"s205"},{"name":"أطقم استقبال (صباحية وزيارات)","category":"اللبس","section":"ملابس البيت","priority":"أ","status":"planned","qty":3,"createdAt":1797000000206,"id":"s206"},{"name":"بيجامات قطن صيفي","category":"اللبس","section":"ملابس البيت","priority":"أ","status":"planned","qty":4,"createdAt":1797000000207,"id":"s207"},{"name":"بيجامات شتوي","category":"اللبس","section":"ملابس البيت","priority":"أ","status":"planned","qty":3,"createdAt":1797000000208,"id":"s208"},{"name":"عبايات أو جلاليب بيت","category":"اللبس","section":"ملابس البيت","priority":"أ","status":"planned","qty":4,"createdAt":1797000000209,"id":"s209"},{"name":"تيشيرتات بيت","category":"اللبس","section":"ملابس البيت","priority":"أ","status":"planned","qty":4,"createdAt":1797000000210,"id":"s210"},{"name":"شورتات وبناطيل بيت","category":"اللبس","section":"ملابس البيت","priority":"أ","status":"planned","qty":3,"createdAt":1797000000211,"id":"s211"},{"name":"شبشب بيت","category":"اللبس","section":"ملابس البيت","priority":"أ","status":"planned","qty":2,"notes":"واحد صيفي وواحد شتوي","createdAt":1797000000212,"id":"s212"},{"name":"إسدال صلاة","category":"اللبس","section":"ملابس البيت","priority":"أ","status":"planned","qty":2,"createdAt":1797000000213,"id":"s213"},{"name":"بيجامة شتوي مبطنة","category":"اللبس","section":"ملابس البيت","priority":"ب","status":"planned","qty":2,"createdAt":1797000000214,"id":"s214"},{"name":"روب شتوي فرو","category":"اللبس","section":"ملابس البيت","priority":"ب","status":"planned","qty":1,"createdAt":1797000000215,"id":"s215"},{"name":"كارديجان بيت","category":"اللبس","section":"ملابس البيت","priority":"ب","status":"planned","qty":1,"createdAt":1797000000216,"id":"s216"},{"name":"فساتين","category":"اللبس","section":"خروج صيفي","priority":"أ","status":"planned","qty":3,"createdAt":1797000000217,"id":"s217"},{"name":"بلوزات (كت ونص كم)","category":"اللبس","section":"خروج صيفي","priority":"أ","status":"planned","qty":4,"createdAt":1797000000218,"id":"s218"},{"name":"توبات وتيشيرتات","category":"اللبس","section":"خروج صيفي","priority":"أ","status":"planned","qty":4,"createdAt":1797000000219,"id":"s219"},{"name":"بنطلون جينز","category":"اللبس","section":"خروج صيفي","priority":"أ","status":"planned","qty":2,"createdAt":1797000000220,"id":"s220"},{"name":"بنطلون قماش","category":"اللبس","section":"خروج صيفي","priority":"أ","status":"planned","qty":2,"createdAt":1797000000221,"id":"s221"},{"name":"جيبة","category":"اللبس","section":"خروج صيفي","priority":"أ","status":"planned","qty":2,"createdAt":1797000000222,"id":"s222"},{"name":"كارديجان خفيف","category":"اللبس","section":"خروج صيفي","priority":"أ","status":"planned","qty":2,"createdAt":1797000000223,"id":"s223"},{"name":"طقم كاجوال قطعتين","category":"اللبس","section":"خروج صيفي","priority":"ب","status":"planned","qty":2,"createdAt":1797000000224,"id":"s224"},{"name":"قميص أوفرشيرت","category":"اللبس","section":"خروج صيفي","priority":"ب","status":"planned","qty":2,"createdAt":1797000000225,"id":"s225"},{"name":"بنطلون واسع","category":"اللبس","section":"خروج صيفي","priority":"ب","status":"planned","qty":1,"createdAt":1797000000226,"id":"s226"},{"name":"مايوه","category":"اللبس","section":"خروج صيفي","priority":"ج","status":"planned","qty":1,"createdAt":1797000000227,"id":"s227"},{"name":"كاش مايوه","category":"اللبس","section":"خروج صيفي","priority":"ج","status":"planned","qty":1,"createdAt":1797000000228,"id":"s228"},{"name":"قبعة","category":"اللبس","section":"خروج صيفي","priority":"ج","status":"planned","qty":1,"createdAt":1797000000229,"id":"s229"},{"name":"بلوفرات","category":"اللبس","section":"خروج شتوي","priority":"أ","status":"planned","qty":4,"createdAt":1797000000230,"id":"s230"},{"name":"بدي طويل","category":"اللبس","section":"خروج شتوي","priority":"أ","status":"planned","qty":3,"createdAt":1797000000231,"id":"s231"},{"name":"بنطلون قماش شتوي","category":"اللبس","section":"خروج شتوي","priority":"أ","status":"planned","qty":2,"createdAt":1797000000232,"id":"s232"},{"name":"فستان شتوي","category":"اللبس","section":"خروج شتوي","priority":"أ","status":"planned","qty":2,"createdAt":1797000000233,"id":"s233"},{"name":"جيبة شتوي","category":"اللبس","section":"خروج شتوي","priority":"أ","status":"planned","qty":2,"createdAt":1797000000234,"id":"s234"},{"name":"كارديجان تقيل","category":"اللبس","section":"خروج شتوي","priority":"أ","status":"planned","qty":2,"createdAt":1797000000235,"id":"s235"},{"name":"جاكيت شتوي","category":"اللبس","section":"خروج شتوي","priority":"أ","status":"planned","qty":1,"createdAt":1797000000236,"id":"s236"},{"name":"بالطو","category":"اللبس","section":"خروج شتوي","priority":"أ","status":"planned","qty":1,"createdAt":1797000000237,"id":"s237"},{"name":"سكارف","category":"اللبس","section":"خروج شتوي","priority":"أ","status":"planned","qty":2,"createdAt":1797000000238,"id":"s238"},{"name":"هاي كول","category":"اللبس","section":"خروج شتوي","priority":"ب","status":"planned","qty":2,"createdAt":1797000000239,"id":"s239"},{"name":"سويتشيرت أو هودي","category":"اللبس","section":"خروج شتوي","priority":"ب","status":"planned","qty":2,"createdAt":1797000000240,"id":"s240"},{"name":"طقم تريكو","category":"اللبس","section":"خروج شتوي","priority":"ب","status":"planned","qty":1,"createdAt":1797000000241,"id":"s241"},{"name":"جاكيت جينز أو جلد","category":"اللبس","section":"خروج شتوي","priority":"ب","status":"planned","qty":1,"createdAt":1797000000242,"id":"s242"},{"name":"جوانتي","category":"اللبس","section":"خروج شتوي","priority":"ب","status":"planned","qty":1,"createdAt":1797000000243,"id":"s243"},{"name":"طاقية","category":"اللبس","section":"خروج شتوي","priority":"ب","status":"planned","qty":1,"createdAt":1797000000244,"id":"s244"},{"name":"كوت قصير زيادة","category":"اللبس","section":"خروج شتوي","priority":"ج","status":"planned","qty":1,"createdAt":1797000000245,"id":"s245"},{"name":"فستان سواريه خفيف","category":"اللبس","section":"سواريه ومناسبات","priority":"أ","status":"planned","qty":2,"notes":"للعزومات والأفراح أول الجواز","createdAt":1797000000246,"id":"s246"},{"name":"طقم شيك للزيارات","category":"اللبس","section":"سواريه ومناسبات","priority":"أ","status":"planned","qty":2,"notes":"بدلة أو قطعتين","createdAt":1797000000247,"id":"s247"},{"name":"فستان سواريه تالت","category":"اللبس","section":"سواريه ومناسبات","priority":"ب","status":"planned","qty":1,"createdAt":1797000000248,"id":"s248"},{"name":"شال أو كاب للسهرة","category":"اللبس","section":"سواريه ومناسبات","priority":"ب","status":"planned","qty":1,"createdAt":1797000000249,"id":"s249"},{"name":"طقم إكسسوارات سهرة","category":"اللبس","section":"سواريه ومناسبات","priority":"ب","status":"planned","qty":1,"createdAt":1797000000250,"id":"s250"},{"name":"كوتشي","category":"اللبس","section":"الجزم","priority":"أ","status":"planned","qty":1,"createdAt":1797000000251,"id":"s251"},{"name":"جزمة فلات أو باليرينا","category":"اللبس","section":"الجزم","priority":"أ","status":"planned","qty":1,"createdAt":1797000000252,"id":"s252"},{"name":"جزمة كعب كلاسيك","category":"اللبس","section":"الجزم","priority":"أ","status":"planned","qty":1,"createdAt":1797000000253,"id":"s253"},{"name":"جزمة سهرة","category":"اللبس","section":"الجزم","priority":"أ","status":"planned","qty":1,"createdAt":1797000000254,"id":"s254"},{"name":"صندل صيفي","category":"اللبس","section":"الجزم","priority":"أ","status":"planned","qty":2,"createdAt":1797000000255,"id":"s255"},{"name":"بوت شتوي","category":"اللبس","section":"الجزم","priority":"أ","status":"planned","qty":1,"createdAt":1797000000256,"id":"s256"},{"name":"شبشب خروج","category":"اللبس","section":"الجزم","priority":"أ","status":"planned","qty":1,"createdAt":1797000000257,"id":"s257"},{"name":"هاف بوت أو بوت طويل","category":"اللبس","section":"الجزم","priority":"ب","status":"planned","qty":1,"createdAt":1797000000258,"id":"s258"},{"name":"صندل بكعب","category":"اللبس","section":"الجزم","priority":"ب","status":"planned","qty":1,"createdAt":1797000000259,"id":"s259"},{"name":"موكاسين","category":"اللبس","section":"الجزم","priority":"ب","status":"planned","qty":1,"createdAt":1797000000260,"id":"s260"},{"name":"جزمة مناسبات بلون مختلف","category":"اللبس","section":"الجزم","priority":"ج","status":"planned","qty":1,"createdAt":1797000000261,"id":"s261"},{"name":"شنطة يد كبيرة يومي","category":"اللبس","section":"الشنط والإكسسوارات","priority":"أ","status":"planned","qty":1,"createdAt":1797000000262,"id":"s262"},{"name":"شنطة كروس صغيرة","category":"اللبس","section":"الشنط والإكسسوارات","priority":"أ","status":"planned","qty":1,"createdAt":1797000000263,"id":"s263"},{"name":"شنطة سهرة","category":"اللبس","section":"الشنط والإكسسوارات","priority":"أ","status":"planned","qty":1,"createdAt":1797000000264,"id":"s264"},{"name":"شنطة سفر (ترولي)","category":"اللبس","section":"الشنط والإكسسوارات","priority":"أ","status":"planned","qty":1,"notes":"لشهر العسل","createdAt":1797000000265,"id":"s265"},{"name":"محفظة","category":"اللبس","section":"الشنط والإكسسوارات","priority":"أ","status":"planned","qty":1,"createdAt":1797000000266,"id":"s266"},{"name":"نضارة شمس","category":"اللبس","section":"الشنط والإكسسوارات","priority":"أ","status":"planned","qty":1,"createdAt":1797000000267,"id":"s267"},{"name":"شنطة كلاسيك لون محايد","category":"اللبس","section":"الشنط والإكسسوارات","priority":"ب","status":"planned","qty":1,"createdAt":1797000000268,"id":"s268"},{"name":"حزام","category":"اللبس","section":"الشنط والإكسسوارات","priority":"ب","status":"planned","qty":2,"createdAt":1797000000269,"id":"s269"},{"name":"شنطة ضهر","category":"اللبس","section":"الشنط والإكسسوارات","priority":"ج","status":"planned","qty":1,"createdAt":1797000000270,"id":"s270"},{"name":"إكسسوارات يومي (ساعة وغيرها)","category":"اللبس","section":"الشنط والإكسسوارات","priority":"ج","status":"planned","qty":1,"notes":"طقم","createdAt":1797000000271,"id":"s271"},{"id":"mxisvno2m5jzb","name":"حلل جرانيت","category":"الأجهزة الكهربائية","status":"bought","qty":1,"unitPrice":15000,"date":"2026-12-11","createdAt":1796982324626}];
+const SETTINGS={"budget": 400000, "categories": ["الأجهزة الكهربائية", "أدوات المطبخ", "النيش", "الأدوات الرفيعة", "البلاستيك والنضافة", "المفروشات", "اللبس", "أخرى"]};
+{
+const DEF_CATS=["أدوات المطبخ","الأدوات الرفيعة","اللبس","المفروشات","الأجهزة الكهربائية","أخرى"];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>Math.round(+n||0).toLocaleString("en-US");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const tot=it=>(+it.qty||0)*(+it.unitPrice||0);
+const blobUrl=id=>"/_blob/"+encodeURIComponent(id);
+const CK="gehaz-el-arousa-checks-v1";let checks={};try{checks=JSON.parse(localStorage.getItem(CK)||"{}")||{}}catch(e){checks={}}
+function applyChecks(){items.forEach(i=>{if(i._local&&!checks[i.id]){i.status="planned";i._local=false}else if(checks[i.id]&&i.status==="planned"){i.status="bought";i._local=true}})}
+function toggle(id){const it=items.find(i=>i.id===id);if(!it||(it.status!=="planned"&&!it._local))return;if(checks[id])delete checks[id];else checks[id]=1;try{localStorage.setItem(CK,JSON.stringify(checks))}catch(e){toast("مش قادر أحفظ العلامة على الجهاز ده")}applyChecks();render()}
+let db=null,assets=null,items=[],settings={budget:null,categories:DEF_CATS},settingsVer=null;
+const PR={"أ":0,"ب":1,"ج":2},prC={"أ":"a","ب":"b","ج":"c"},rk=i=>PR[i.priority]??3;
+let filt={cat:null,stat:"all",q:"",sort:"pri",pr:""},editing=null,draftPh=[],busy=false;
+
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2400)}
+function cats(){const s=new Set(settings.categories?.length?settings.categories:DEF_CATS);items.forEach(i=>i.category&&s.add(i.category));return [...s]}
+
+function renderSum(){
+  const bought=items.filter(i=>i.status!=="planned"),planned=items.filter(i=>i.status==="planned");
+  const T=bought.filter(i=>!i._local).reduce((a,i)=>a+tot(i),0),P=planned.reduce((a,i)=>a+tot(i),0);
+  $("#total").innerHTML=fmt(T)+" <small>ج.م</small>";
+  $("#planned").textContent=(planned.length?planned.length+" حاجة · ":"")+fmt(P)+" ج.م";
+  $("#prs").innerHTML=["أ","ب","ج"].map(p=>{const all=items.filter(i=>i.priority===p);if(!all.length)return"";const b=all.filter(i=>i.status!=="planned").length;return `<div class="kv"><span><span class="pr ${prC[p]}">${p}</span>أولوية ${p}</span><b>${b} من ${all.length} اتشترى</b></div>`}).join("");
+  $("#cnt").textContent=bought.length+" حاجة";
+  const B=+settings.budget||0,m=$("#meter");
+  if(B){const pct=T/B*100;m.firstElementChild.style.width=Math.min(100,pct)+"%";m.classList.toggle("over",T>B);
+    $("#budTxt").textContent=T>B?"عدّينا الميزانية بـ "+fmt(T-B)+" ج.م":"فاضل "+fmt(B-T)+" من "+fmt(B)+" ج.م";}
+  else{m.firstElementChild.style.width="0";m.classList.remove("over");$("#budTxt").textContent="مفيش ميزانية متحددة"}
+  const rows=cats().map(c=>{const all=items.filter(i=>i.category===c),its=all.filter(i=>i.status!=="planned");const s=its.reduce((a,i)=>a+tot(i),0);return{c,s,n:its.length,a:all.length}});
+  const mx=Math.max(1,...rows.map(r=>r.s));
+  $("#cats").innerHTML=rows.map(r=>`<button class="cat${filt.cat===r.c?" on":""}" data-c="${esc(r.c)}"><span class="r"><span>${esc(r.c)}</span><b>${fmt(r.s)} ج.م</b></span><span class="bar"><i style="width:${r.s/mx*100}%"></i></span><small>${r.a?r.n+" من "+r.a+" اتشترى":"لسه مفيش حاجة"}${T&&r.s?" · "+Math.round(r.s/T*100)+"%":""}</small></button>`).join("");
+}
+function renderList(){
+  let L=items.filter(i=>(!filt.cat||i.category===filt.cat)&&(filt.stat==="all"||(filt.stat==="planned")===(i.status==="planned"))&&(!filt.pr||i.priority===filt.pr));
+  const q=filt.q.trim().toLowerCase();
+  if(q)L=L.filter(i=>[i.name,i.store,i.notes,i.category,i.section].some(v=>String(v||"").toLowerCase().includes(q)));
+  L.sort(filt.sort==="pri"?(a,b)=>rk(a)-rk(b)||(a.createdAt||0)-(b.createdAt||0):filt.sort==="price"?(a,b)=>tot(b)-tot(a):filt.sort==="name"?(a,b)=>String(a.name).localeCompare(String(b.name),"ar"):(a,b)=>String(b.date||"").localeCompare(String(a.date||""))||(b.createdAt||0)-(a.createdAt||0));
+  if(!L.length){$("#list").innerHTML=`<div class="empty">${items.length?"مفيش حاجة بالفلتر ده.":"لسه مفيش حاجات. دوس «إضافة حاجة» وابدأ."}</div>`;return}
+  $("#list").innerHTML=(filt.cat?`<div class="note">بتعرض: ${esc(filt.cat)} — <button id="clr" style="min-height:30px;padding:0 10px;font-size:13px">عرض الكل</button></div>`:"")+L.map(i=>{
+    const ph=(i.photos||[])[0];
+    const dn=i.status!=="planned";return `<div class="it${dn?" done":""}" data-id="${esc(i.id)}">
+      <button class="ck${dn?" on":""}${dn&&!i._local?" lock":""}" data-ck="1" aria-pressed="${dn}" aria-label="اتشترى؟">✓</button>
+      <div><h3>${i.priority?`<span class="pr ${prC[i.priority]||"c"}">${esc(i.priority)}</span>`:""}${esc(i.name)}${i.status==="planned"?'<span class="tag plan">مخطط</span>':'<span class="tag">✓ اتشترى</span>'}</h3>
+      <div class="m">${esc(i.category)}${i.section&&i.section!==i.category?" · "+esc(i.section):""}${i.notes?" · "+esc(i.notes):""}${i.store?" · "+esc(i.store):""}${i.date?" · "+esc(i.date):""}${(i.photos||[]).length>1?" · "+i.photos.length+" صور":""}</div></div>
+      <div class="p">${tot(i)?fmt(tot(i))+" ج.م":"—"}<small>${i.status==="planned"&&tot(i)?"متوقع · ":""}${esc(i.qty)}${i.unitPrice?" × "+fmt(i.unitPrice):""}</small>${i.status==="planned"?'<button class="chk" data-buy="1">✓ اشتريناه</button>':""}</div></div>`}).join("");
+}
+function render(){renderSum();renderList()}
+
+$("#cats").addEventListener("click",e=>{const b=e.target.closest(".cat");if(!b)return;filt.cat=filt.cat===b.dataset.c?null:b.dataset.c;render();if(innerWidth<900)$("#list").scrollIntoView({behavior:"smooth"})});
+$("#list").addEventListener("click",e=>{if(e.target.id==="clr"){filt.cat=null;render();return}const ck=e.target.closest("[data-ck]");if(ck){toggle(ck.closest(".it").dataset.id);return}const r=e.target.closest(".it");if(r)openForm(items.find(i=>i.id===r.dataset.id),!!e.target.closest("[data-buy]"))});
+$("#prSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filt.pr=b.dataset.p;document.querySelectorAll("#prSeg button").forEach(x=>x.classList.toggle("on",x===b));renderList()});
+$("#list").addEventListener("keydown",e=>{if(e.key==="Enter"){const r=e.target.closest(".it");if(r)openForm(items.find(i=>i.id===r.dataset.id))}});
+$("#seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filt.stat=b.dataset.s;document.querySelectorAll("#seg button").forEach(x=>x.classList.toggle("on",x===b));renderList()});
+$("#q").addEventListener("input",e=>{filt.q=e.target.value;renderList()});
+$("#sort").addEventListener("change",e=>{filt.sort=e.target.value;renderList()});
+
+function updTot(){$("#fTot").textContent=fmt((+$("#fQty").value||0)*(+$("#fPrice").value||0))+" ج.م"}
+$("#fQty").addEventListener("input",updTot);$("#fPrice").addEventListener("input",updTot);
+
+function renderPh(){
+  const add=assets?`<label class="addph">+ صورة<input type="file" accept="image/*" multiple id="phIn"></label>`:"";
+  $("#fPh").innerHTML=draftPh.map((id,k)=>`<div class="t" data-k="${k}" style="background-image:url('${blobUrl(id)}')"><button type="button" data-rm="${k}" aria-label="شيل الصورة">×</button></div>`).join("")+add;
+  $("#phNote").textContent=assets?"":"رفع الصور متاح لصاحب الصفحة والمحررين بس.";
+  const inp=$("#phIn");if(inp)inp.addEventListener("change",upload);
+}
+$("#fPh").addEventListener("click",e=>{const rm=e.target.dataset.rm;if(rm!=null){draftPh.splice(+rm,1);renderPh();return}const t=e.target.closest(".t");if(t)showImg(draftPh[+t.dataset.k])});
+
+async function shrink(f){
+  try{const bmp=await createImageBitmap(f);const s=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+    const c=document.createElement("canvas");c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+    c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b||f),"image/jpeg",.82));}catch(e){return f}
+}
+async function upload(e){
+  const files=[...e.target.files];if(!files.length)return;
+  $("#fErr").textContent="";$("#phNote").textContent="بيرفع الصور… ("+files.length+")";$("#fSave").disabled=true;
+  for(const f of files){
+    try{const b=await shrink(f);const r=await assets.upload(b);draftPh.push(r.id);}
+    catch(err){$("#fErr").textContent="صورة ما اترفعتش: "+(err?.message||"خطأ");}
+  }
+  $("#fSave").disabled=false;renderPh();
+}
+
+function openForm(it,buy){return;
+  editing=it||null;$("#fErr").textContent="";
+  $("#fT").textContent=it?"تعديل":"حاجة جديدة";
+  const cs=cats(),cur=it?.category||filt.cat||cs[0];
+  $("#fCat").innerHTML=cs.map(c=>`<option${c===cur?" selected":""}>${esc(c)}</option>`).join("");
+  $("#fName").value=it?.name||"";$("#fStat").value=it?.status||"bought";
+  $("#fQty").value=typeof it?.qty==="number"?it.qty:1;$("#fPrice").value=it?.unitPrice||"";
+  $("#fPri").value=it?(it.priority||""):(filt.pr||"");$("#fSec").value=it?.section||"";
+  $("#secList").innerHTML=[...new Set(items.map(i=>i.section).filter(Boolean))].map(s=>`<option value="${esc(s)}">`).join("");
+  $("#fStore").value=it?.store||"";$("#fDate").value=it?.date||today();$("#fNote").value=it?.notes||"";
+  draftPh=[...(it?.photos||[])];renderPh();updTot();
+  $("#fDel").style.visibility=it?"visible":"hidden";
+  if(buy){$("#fStat").value="bought";$("#fDate").value=today();$("#fT").textContent="اشتريناه ✓ — بكام؟"}
+  $("#sheet").classList.add("open");setTimeout(()=>{if(!it)$("#fName").focus();else if(buy){$("#fPrice").focus();$("#fPrice").select()}},50);
+}
+function closeForm(){$("#sheet").classList.remove("open");editing=null}
+$("#add").addEventListener("click",()=>{if(!db){toast("لسه بيتوصل بالبيانات…");return}openForm()});
+$("#fCancel").addEventListener("click",closeForm);
+$("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeForm()});
+
+$("#form").addEventListener("submit",async e=>{
+  e.preventDefault();if(busy||!db)return;
+  const data={name:$("#fName").value.trim(),category:$("#fCat").value,status:$("#fStat").value,
+    qty:Math.max(0,+$("#fQty").value||0),unitPrice:Math.max(0,+$("#fPrice").value||0),
+    store:$("#fStore").value.trim(),date:$("#fDate").value,notes:$("#fNote").value.trim(),photos:draftPh,
+    priority:$("#fPri").value,section:$("#fSec").value.trim()};
+  if(!data.name){$("#fErr").textContent="اكتب اسم الحاجة.";return}
+  busy=true;$("#fSave").disabled=true;
+  try{
+    if(editing){await db.collection("items").doc(editing.id).update(data)}
+    else{const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);await db.collection("items").doc(id).set({...data,createdAt:Date.now()})}
+    closeForm();toast("اتحفظ ✓");
+  }catch(err){$("#fErr").textContent="ما اتحفظش: "+(err?.message||"حاول تاني")}
+  busy=false;$("#fSave").disabled=false;
+});
+
+let delId=null;
+$("#fDel").addEventListener("click",()=>{if(!editing)return;delId=editing.id;$("#confTxt").textContent=editing.name+" — "+fmt(tot(editing))+" ج.م";$("#conf").classList.add("open")});
+$("#cNo").addEventListener("click",()=>$("#conf").classList.remove("open"));
+$("#cYes").addEventListener("click",async()=>{
+  try{await db.collection("items").doc(delId).delete();$("#conf").classList.remove("open");closeForm();toast("اتمسحت")}
+  catch(err){$("#conf").classList.remove("open");$("#fErr").textContent="ما اتمسحتش: "+(err?.message||"")}
+});
+
+function showImg(id){$("#lbImg").src=blobUrl(id);$("#lb").classList.add("open")}
+$("#lbX").addEventListener("click",()=>$("#lb").classList.remove("open"));
+$("#lb").addEventListener("click",e=>{if(e.target.id==="lb")$("#lb").classList.remove("open")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("#lb").classList.remove("open");$("#conf").classList.remove("open");$("#budSheet").classList.remove("open");closeForm()}});
+
+$("#budBtn").addEventListener("click",()=>{if(!db)return;$("#bVal").value=settings.budget||"";$("#bCats").value=(settings.categories?.length?settings.categories:DEF_CATS).join("\n");$("#bErr").textContent="";$("#budSheet").classList.add("open")});
+$("#bCancel").addEventListener("click",()=>$("#budSheet").classList.remove("open"));
+$("#budForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const cs=[...new Set($("#bCats").value.split("\n").map(s=>s.trim()).filter(Boolean))];
+  const data={budget:+$("#bVal").value||null,categories:cs.length?cs:DEF_CATS};
+  try{await db.collection("settings").doc("main").set(data);$("#budSheet").classList.remove("open");toast("اتحفظ ✓")}
+  catch(err){$("#bErr").textContent="ما اتحفظش: "+(err?.message||"")}
+});
+
+$("#copy").addEventListener("click",async()=>{
+  const h=["الأولوية","القسم","الاسم","الكاتيجوري","الحالة","الكمية","سعر الوحدة","الإجمالي","المحل","التاريخ","ملاحظات"];
+  const rows=items.map(i=>[i.priority,i.section,i.name,i.category,i.status==="planned"?"مخطط":"اتشترى",i.qty,i.unitPrice,tot(i),i.store,i.date,i.notes].map(v=>String(v??"").replace(/[\t\n]/g," ")).join("\t"));
+  try{await navigator.clipboard.writeText([h.join("\t"),...rows].join("\n"));toast("اتنسخ — الصقه في Excel")}catch(e){toast("النسخ مش متاح هنا")}
+});
+
+items=DATA;settings=SETTINGS;applyChecks();
+render();
+}
+</script>
+</body>
+</html>
